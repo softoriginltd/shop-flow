@@ -27,7 +27,7 @@ export type SettingsItem = {
 };
 
 export type CreateSettingsPayload = {
-    siteName: string;
+    siteName?: string;
     logo?: string;
     favicon?: string;
     whatsappNumber: string;

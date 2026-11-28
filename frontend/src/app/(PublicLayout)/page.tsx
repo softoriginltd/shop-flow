@@ -9,6 +9,13 @@ import NewArrivals from "@/components/Home/NewArrivals/NewArrivals";
 import TrendingProducts from "@/components/Home/TrendingProducts/TrendingProducts";
 import Testimonials from "@/components/Testimonials/Testimonials";
 import WhyChooseUs from "@/components/WhyChooseUs/WhyChooseUs";
+import { createPageMetadata } from "@/lib/seo";
+
+export const metadata = createPageMetadata(
+  "Shop Flow | অনলাইন শপিং বাংলাদেশ",
+  "Shop Flow থেকে গ্যাজেট, ইলেকট্রনিক্স, ফ্যাশন ও প্রয়োজনীয় পণ্য অর্ডার করুন। সারা বাংলাদেশে হোম ডেলিভারি ও ক্যাশ অন ডেলিভারি সুবিধা।",
+  "/",
+);
 
 export default function Home() {
   return (

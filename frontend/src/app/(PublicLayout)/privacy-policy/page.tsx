@@ -1,6 +1,13 @@
 import PrivacyPolicyPage from "@/components/PrivacyPolicy/PrivacyPolicyPage";
 import CommonBanner from "@/components/Share/CommonBanner/CommonBanner";
 import React from "react";
+import { createPageMetadata } from "@/lib/seo";
+
+export const metadata = createPageMetadata(
+  "প্রাইভেসি পলিসি",
+  "Shop Flow কীভাবে আপনার ব্যক্তিগত তথ্য সংগ্রহ, ব্যবহার ও সুরক্ষিত রাখে তা জানুন।",
+  "/privacy-policy",
+);
 
 const PrivacyPolicy = () => {
   return (

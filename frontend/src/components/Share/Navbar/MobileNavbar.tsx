@@ -378,9 +378,9 @@ const MobileNavbar: React.FC = () => {
             <Link href="/" className="flex min-w-0 items-center gap-2">
               {settings.logo && (
                 <Image
-                  className="h-9 w-9 shrink-0 object-contain"
-                  width={36}
-                  height={36}
+                  className="h-11 w-11 shrink-0 object-contain"
+                  width={44}
+                  height={44}
                   src={settings.logo}
                   onError={(event) => {
                     event.currentTarget.src = "/assets/logo/shopflow-logo.png";
@@ -389,7 +389,7 @@ const MobileNavbar: React.FC = () => {
                 />
               )}
               {settings.siteName && (
-                <span className="truncate text-base font-bold tracking-tight text-secondary">
+                <span className="truncate text-lg font-bold tracking-tight text-secondary">
                   {settings.siteName}
                 </span>
               )}
@@ -591,9 +591,9 @@ const MobileNavbar: React.FC = () => {
             >
               {settings.logo && (
                 <Image
-                  className="w-8 h-auto"
-                  width={32}
-                  height={32}
+                  className="w-10 h-auto"
+                  width={40}
+                  height={40}
                   src={settings.logo}
                   onError={(event) => {
                     event.currentTarget.src =

@@ -1,5 +1,12 @@
 import HappyReturnPage from "@/components/HappyReturn/HappyReturnPage";
 import CommonBanner from "@/components/Share/CommonBanner/CommonBanner";
+import { createPageMetadata } from "@/lib/seo";
+
+export const metadata = createPageMetadata(
+  "রিটার্ন ও রিফান্ড নীতি",
+  "Shop Flow-এর পণ্য ফেরত, পরিবর্তন ও রিফান্ডের নিয়মাবলি পড়ুন।",
+  "/policy/happy-return",
+);
 import React from "react";
 
 const HappyReturn = () => {

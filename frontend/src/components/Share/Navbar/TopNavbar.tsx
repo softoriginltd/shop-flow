@@ -63,7 +63,7 @@ const TopNavbar: React.FC = () => {
   }, []);
 
   return (
-    <div className="bg-[var(--brand-secondary)] hidden md:block text-secondary-foreground relative z-50">
+    <div className="hidden bg-[var(--brand-secondary)] text-secondary-foreground relative z-50">
       <div className="flex container mx-auto items-center justify-between px-4 sm:px-6 py-2 gap-3 text-xs sm:text-sm">
         {/* Phone number */}
         {settings.phone && (

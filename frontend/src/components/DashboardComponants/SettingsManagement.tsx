@@ -254,8 +254,8 @@ export default function SettingsManagement({
 
   const saveSettings = async (event: FormEvent) => {
     event.preventDefault();
-    if (!settings.siteName.trim() || !settings.whatsappNumber.trim()) {
-      toast.error("Site name and WhatsApp number are required.");
+    if (!settings.whatsappNumber.trim()) {
+      toast.error("WhatsApp number is required.");
       return;
     }
     setSaving(true);
@@ -578,7 +578,7 @@ function SettingsFormCard({
         <form onSubmit={onSave} className="space-y-7">
           <SettingsGroup title="Store identity" icon={<FileImage className="size-4" />}>
             <div className="grid gap-4 md:grid-cols-2">
-              {field("siteName", "Site name *", "Shop Flow")}
+              {field("siteName", "Site name (optional)", "Shop Flow")}
               <ImageField
                 label="Store logo"
                 current={settings.logo}

@@ -280,12 +280,12 @@ const DesktopNavbar: React.FC = () => {
     <>
       <div className="hidden border-b border-slate-100 bg-white lg:block">
         <div className="container mx-auto px-5 xl:px-8">
-          <div className="flex h-[72px] items-center gap-7">
+          <div className="flex h-[72px] items-center gap-3">
             {/* Brand Logo */}
             <Link href="/" className="flex shrink-0 items-center gap-2">
               {settings.logo && (
                 <Image
-                  className="h-12 w-12 object-contain"
+                  className="h-20 w-20 object-contain"
                   width={66}
                   height={46}
                   src={settings.logo}
@@ -298,7 +298,13 @@ const DesktopNavbar: React.FC = () => {
               {settings.siteName && (
                 <div className="flex flex-col">
                   <span className="text-xl font-bold leading-tight tracking-tight text-secondary">
-                    {settings.siteName}
+                    {settings.siteName === "Shop Flow" ? (
+                      <>
+                        Shop <span className="text-primary">Flow</span>
+                      </>
+                    ) : (
+                      settings.siteName
+                    )}
                   </span>
                 </div>
               )}
@@ -310,19 +316,19 @@ const DesktopNavbar: React.FC = () => {
             </div>
 
             {/* Right Controls — Wishlist · Sign in */}
-            <div className="flex shrink-0 items-center gap-1">
+            <div className="flex shrink-0 items-center gap-2">
   
               {/* Wishlist */}
               <button
                 type="button"
                 aria-label="Open wishlist"
                 onClick={openWishlistDrawer}
-                className="relative flex min-w-11 flex-col items-center gap-0.5 px-2 py-1 text-secondary transition-colors hover:text-primary"
+                className="relative flex min-w-14 flex-col items-center gap-1 px-2.5 py-1.5 text-secondary transition-colors hover:text-primary"
               >
-                <Heart className="size-[18px] stroke-[1.5]" />
-                <span className="text-[9px] font-medium">Wishlist</span>
+                <Heart className="size-[22px] stroke-[1.6]" />
+                <span className="text-[11px] font-medium">Wishlist</span>
                 {wishlistTotal > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex min-h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold leading-none text-white">
+                  <span className="absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold leading-none text-white">
                     {wishlistTotal > 99 ? "99+" : wishlistTotal}
                   </span>
                 )}
@@ -340,26 +346,26 @@ const DesktopNavbar: React.FC = () => {
                   aria-label="User profile menu"
                   aria-expanded={isProfileOpen}
                   onClick={() => setIsProfileOpen((prev) => !prev)}
-                  className="flex min-w-11 flex-col items-center gap-0.5 px-2 py-1 text-secondary transition-colors hover:text-primary"
+                  className="flex min-w-14 flex-col items-center gap-1 px-2.5 py-1.5 text-secondary transition-colors hover:text-primary"
                 >
                   {isAuthenticated ? (
-                    <div className="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full border border-primary/15 bg-primary/10 text-xs font-semibold text-primary">
+                    <div className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full border border-primary/15 bg-primary/10 text-xs font-semibold text-primary">
                       {user?.avatar && user.avatar !== "Null" ? (
                         <Image
                           src={user.avatar}
                           alt={user.name || "User avatar"}
-                          width={24}
-                          height={24}
+                          width={28}
+                          height={28}
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <User className="h-3.5 w-3.5" />
+                        <User className="h-4 w-4" />
                       )}
                     </div>
                   ) : (
-                    <User className="size-[18px] stroke-[1.5]" />
+                    <User className="size-[22px] stroke-[1.6]" />
                   )}
-                  <span className="text-[9px] font-medium">
+                  <span className="text-[11px] font-medium">
                     {isAuthenticated ? "Account" : "Sign in"}
                   </span>
                 </button>

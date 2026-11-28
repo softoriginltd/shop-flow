@@ -17,6 +17,7 @@ interface FooterLink {
 const informationLinks: FooterLink[] = [
   { label: "আমাদের সম্পর্কে", href: "/about-us" },
   { label: "যোগাযোগ করুন", href: "/contact" },
+  { label: "সাইটম্যাপ", href: "/sitemap" },
 ];
 
 const shopByLinks: FooterLink[] = [
@@ -68,7 +69,7 @@ const MainFooter: React.FC = () => {
             <Link href="/" className="inline-flex items-center gap-2 mb-4">
               {settings.logo && (
                 <Image
-                  className="h-auto w-10  brightness-0 invert"
+                  className="h-auto w-20 brightness-0 invert"
                   width={40}
                   height={40}
                   src={settings.logo}
@@ -79,7 +80,7 @@ const MainFooter: React.FC = () => {
                 />
               )}
               {settings.siteName && (
-                <span className="text-lg font-bold tracking-tight text-white">
+                <span className="text-xl font-bold tracking-tight text-white sm:text-lg">
                   {settings.siteName}
                 </span>
               )}

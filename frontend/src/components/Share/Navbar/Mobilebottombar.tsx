@@ -82,7 +82,7 @@ const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
   ];
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 w-full max-w-full overflow-x-hidden border-t border-secondary/10 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_10px_rgba(0,0,0,0.05)] lg:hidden">
+    <div className="hidden fixed inset-x-0 bottom-0 z-30 w-full max-w-full overflow-x-hidden border-t border-secondary/10 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
       <div className="grid w-full grid-cols-4 items-center">
         {tabs.map((tab) => (
           <div key={tab.key} className="flex w-full justify-center">

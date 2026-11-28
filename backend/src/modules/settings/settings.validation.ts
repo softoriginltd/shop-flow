@@ -48,12 +48,7 @@ const validateEmail = (email?: string) => {
 };
 
 export const validateCreateSettingsPayload = (payload: CreateSettingsPayload) => {
-    const siteName = payload.siteName?.trim();
     const whatsappNumber = payload.whatsappNumber?.trim();
-
-    if (!siteName) {
-        throw new AppError(400, "Site name is required");
-    }
 
     if (!whatsappNumber) {
         throw new AppError(400, "WhatsApp number is required");
@@ -80,10 +75,6 @@ const validateDeliveryFees = (payload: CreateSettingsPayload | UpdateSettingsPay
 };
 
 export const validateUpdateSettingsPayload = (payload: UpdateSettingsPayload) => {
-    if (typeof payload.siteName !== "undefined" && !payload.siteName?.trim()) {
-        throw new AppError(400, "Site name cannot be empty");
-    }
-
     if (typeof payload.whatsappNumber !== "undefined" && !payload.whatsappNumber?.trim()) {
         throw new AppError(400, "WhatsApp number cannot be empty");
     }
@@ -122,7 +113,7 @@ export const mapSettings = (settings: SettingsRecord): SettingsItem => ({
 });
 
 export const buildCreateSettingsData = (payload: CreateSettingsPayload) => ({
-    siteName: payload.siteName.trim(),
+    siteName: payload.siteName?.trim() || "",
     logo: nullableString(payload.logo),
     favicon: nullableString(payload.favicon),
     whatsappNumber: payload.whatsappNumber.trim(),

@@ -1,6 +1,13 @@
 import Contact from "@/components/Contact/Contact";
 import CommonBanner from "@/components/Share/CommonBanner/CommonBanner";
 import React from "react";
+import { createPageMetadata } from "@/lib/seo";
+
+export const metadata = createPageMetadata(
+  "যোগাযোগ করুন",
+  "Shop Flow-তে পণ্য, অর্ডার, ডেলিভারি বা সহায়তা বিষয়ে যোগাযোগ করুন।",
+  "/contact",
+);
 
 const ContactUs = () => {
   return (
