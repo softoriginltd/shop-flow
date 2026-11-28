@@ -17,6 +17,7 @@ import {
   LayoutDashboard,
   LogOut,
   Trash2,
+  ShoppingCart,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -31,6 +32,8 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { clearStoredAuthUser } from "@/lib/auth-storage";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
+import { getGuestWishlist, getWishlistQuantities, removeGuestWishlistItem, removeWishlistQuantity, setWishlistQuantity, type WishlistItem } from "@/lib/wishlist-storage";
+import QuantityControl from "@/components/Product/QuantityControl";
 import useIsHydrated from "@/hooks/useIsHydrated";
 import { logoutUser } from "@/services/auth.service";
 import Axios from "@/hooks/useAxios";
@@ -38,20 +41,6 @@ import {
   notifyWishlistChanged,
   WISHLIST_CHANGE_EVENT,
 } from "@/lib/wishlist-events";
-
-type WishlistItem = {
-  id: string;
-  productId: string;
-  product: {
-    id: string;
-    name: string;
-    slug: string;
-    sku: string;
-    price: number;
-    salePrice: number | null;
-    thumbnail: string | null;
-  };
-};
 
 type WishlistResponse = {
   items?: WishlistItem[];
@@ -76,6 +65,7 @@ const getAssetUrl = (value?: string | null) => {
     "",
   );
 
+  if (!server) return value.startsWith("/") ? value : `/${value}`;
   return `${server}${value.startsWith("/") ? "" : "/"}${value}`;
 };
 
@@ -191,6 +181,7 @@ const MobileNavbar: React.FC = () => {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [isWishlistDrawerOpen, setIsWishlistDrawerOpen] = useState(false);
   const [wishlistItems, setWishlistItems] = useState<WishlistItem[]>([]);
+  const [wishlistQuantities, setWishlistQuantities] = useState<Record<string, number>>({});
   const [wishlistTotal, setWishlistTotal] = useState(0);
   const [isWishlistLoading, setIsWishlistLoading] = useState(false);
   const [deletingWishlistId, setDeletingWishlistId] = useState<string | null>(
@@ -202,10 +193,22 @@ const MobileNavbar: React.FC = () => {
   const router = useRouter();
   const { user, isAuthenticated, isLoading: isAuthLoading, logoutLocalUser } = useAuth();
 
+  useEffect(() => {
+    if (!isWishlistDrawerOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isWishlistDrawerOpen]);
+
   const loadWishlist = async (showLoader = true) => {
+    const guestItems = getGuestWishlist();
     if (!isAuthenticated) {
-      setWishlistItems([]);
-      setWishlistTotal(0);
+      setWishlistItems(guestItems);
+      setWishlistTotal(guestItems.length);
+      const savedQuantities = getWishlistQuantities();
+      setWishlistQuantities(Object.fromEntries(guestItems.map((item) => [item.productId, savedQuantities[item.productId] || 1])));
       return;
     }
 
@@ -219,14 +222,25 @@ const MobileNavbar: React.FC = () => {
         { withCredentials: true },
       );
       const payload = unwrapApiData(response.data);
-      const items = payload.items || [];
+      const serverItems = payload.items || [];
+      const serverProductIds = new Set(serverItems.map((item) => item.productId));
+      const guestOnlyItems = guestItems.filter((item) => !serverProductIds.has(item.productId));
+      const items = [
+        ...serverItems,
+        ...guestOnlyItems,
+      ];
 
       setWishlistItems(items);
-      setWishlistTotal(Number(payload.meta?.total ?? items.length));
+      setWishlistTotal(Number(payload.meta?.total ?? serverItems.length) + guestOnlyItems.length);
+      const savedQuantities = getWishlistQuantities();
+      setWishlistQuantities(Object.fromEntries(items.map((item) => [item.productId, savedQuantities[item.productId] || 1])));
     } catch (error) {
-      setWishlistItems([]);
-      setWishlistTotal(0);
-      if (isWishlistDrawerOpen) {
+      setWishlistItems(guestItems);
+      setWishlistTotal(guestItems.length);
+      const savedQuantities = getWishlistQuantities();
+      setWishlistQuantities(Object.fromEntries(guestItems.map((item) => [item.productId, savedQuantities[item.productId] || 1])));
+      const status = (error as { response?: { status?: number } })?.response?.status;
+      if (isWishlistDrawerOpen && status !== 401) {
         const message =
           (error as { response?: { data?: { message?: string } } })?.response
             ?.data?.message || "Unable to load wishlist.";
@@ -241,7 +255,6 @@ const MobileNavbar: React.FC = () => {
 
   const openWishlistDrawer = () => {
     setIsWishlistDrawerOpen(true);
-    if (!isAuthenticated) return;
     void loadWishlist();
   };
 
@@ -249,8 +262,20 @@ const MobileNavbar: React.FC = () => {
     if (deletingWishlistId) return;
     setDeletingWishlistId(item.id);
 
+    if (item.id.startsWith("guest:")) {
+      removeGuestWishlistItem(item.id);
+      removeWishlistQuantity(item.productId);
+      setWishlistItems((current) => current.filter((saved) => saved.id !== item.id));
+      setWishlistTotal((current) => Math.max(current - 1, 0));
+      setDeletingWishlistId(null);
+      notifyWishlistChanged();
+      toast.success("Removed from wishlist.", { position: "top-right" });
+      return;
+    }
+
     try {
       await Axios.delete(`/wishlist/${item.id}`, { withCredentials: true });
+      removeWishlistQuantity(item.productId);
       setWishlistItems((current) =>
         current.filter((wishlistItem) => wishlistItem.id !== item.id),
       );
@@ -358,7 +383,7 @@ const MobileNavbar: React.FC = () => {
                   height={36}
                   src={settings.logo}
                   onError={(event) => {
-                    event.currentTarget.src = "/assets/PerfectGiftsStation.png";
+                    event.currentTarget.src = "/assets/logo/shopflow-logo.png";
                   }}
                   alt={settings.siteName || "Store logo"}
                 />
@@ -572,7 +597,7 @@ const MobileNavbar: React.FC = () => {
                   src={settings.logo}
                   onError={(event) => {
                     event.currentTarget.src =
-                      "/assets/PerfectGiftsStation.png";
+                      "/assets/logo/shopflow-logo.png";
                   }}
                   alt={settings.siteName || "Store logo"}
                 />
@@ -641,8 +666,8 @@ const MobileNavbar: React.FC = () => {
         whatsappNumber={settings.whatsappNumber}
       />
 
-      {/* Wishlist Drawer */}
-      <div
+      {/* Wishlist Drawer is portaled so it stays fixed while the page is scrolled. */}
+      {isMounted && createPortal(<div
         className={cn(
           "fixed inset-0 z-[120] overflow-x-hidden transition-all duration-300",
           isWishlistDrawerOpen
@@ -660,45 +685,40 @@ const MobileNavbar: React.FC = () => {
 
         <aside
           className={cn(
-            "absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-white shadow-2xl transition-transform duration-300 ease-in-out",
+            "absolute right-0 top-0 flex h-[100dvh] w-full max-w-md flex-col overflow-hidden bg-white shadow-2xl transition-transform duration-300 ease-in-out",
             isWishlistDrawerOpen ? "translate-x-0" : "translate-x-full",
           )}
         >
-          <div className="flex items-center justify-between border-b px-5 py-4">
-            <div>
-              <h2 className="text-lg font-semibold text-secondary">Wishlist</h2>
-              <p className="text-sm text-muted-foreground">
-                {wishlistTotal.toLocaleString()} saved products
-              </p>
+          <div className="shrink-0 border-b px-5 py-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-lg font-semibold text-secondary">Wishlist</h2>
+                <p className="text-sm text-muted-foreground">
+                  {wishlistTotal.toLocaleString()} saved products
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close wishlist"
+                onClick={() => setIsWishlistDrawerOpen(false)}
+                className="rounded-full p-2 text-secondary transition-colors hover:bg-primary/10 hover:text-primary"
+              >
+                <X className="size-5" />
+              </button>
             </div>
-            <button
-              type="button"
-              aria-label="Close wishlist"
-              onClick={() => setIsWishlistDrawerOpen(false)}
-              className="rounded-full p-2 text-secondary transition-colors hover:bg-primary/10 hover:text-primary"
-            >
-              <X className="size-5" />
-            </button>
+            {wishlistItems.length > 0 && (
+              <Link
+                href="/wishlist/checkout"
+                onClick={() => setIsWishlistDrawerOpen(false)}
+                className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white transition hover:bg-primary/90"
+              >
+                <ShoppingCart className="size-4" />
+                সবগুলো পণ্য একসাথে অর্ডার করুন
+              </Link>
+            )}
           </div>
 
-          {!isAuthenticated ? (
-            <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
-              <Heart className="mb-4 size-12 text-primary" />
-              <h3 className="text-lg font-semibold text-secondary">
-                Login to view wishlist
-              </h3>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Save products and manage them from this drawer.
-              </p>
-              <Link
-                href="/login"
-                onClick={() => setIsWishlistDrawerOpen(false)}
-                className="mt-5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/90"
-              >
-                Login
-              </Link>
-            </div>
-          ) : isWishlistLoading ? (
+          {isWishlistLoading ? (
             <div className="flex flex-1 items-center justify-center text-muted-foreground">
               <Loader2 className="mr-2 size-5 animate-spin" />
               Loading wishlist...
@@ -714,12 +734,13 @@ const MobileNavbar: React.FC = () => {
               </p>
             </div>
           ) : (
-            <div className="flex-1 overflow-y-auto px-4 py-3">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3">
               <div className="space-y-3">
                 {wishlistItems.map((item) => {
                   const price = Number(
                     item.product.salePrice ?? item.product.price,
                   );
+                  const quantity = wishlistQuantities[item.productId] || 1;
 
                   return (
                     <div
@@ -751,9 +772,19 @@ const MobileNavbar: React.FC = () => {
                         <p className="mt-1 text-xs text-muted-foreground">
                           {item.product.sku}
                         </p>
-                        <p className="mt-2 text-sm font-bold text-primary">
-                          ৳{price.toLocaleString("bn-BD")}
-                        </p>
+                        <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+                          <p className="text-sm font-bold text-primary">
+                            ৳{price.toLocaleString("bn-BD")}
+                          </p>
+                          <QuantityControl
+                            quantity={wishlistQuantities[item.productId] || 1}
+                            onChange={(quantity) => {
+                              setWishlistQuantity(item.productId, quantity);
+                              setWishlistQuantities((current) => ({ ...current, [item.productId]: quantity }));
+                            }}
+                          />
+                        </div>
+                        {quantity > 1 && <p className="mt-1 text-xs text-secondary/60">এই পণ্যের মোট: ৳{(price * quantity).toLocaleString("bn-BD")}</p>}
                       </div>
 
                       <button
@@ -776,7 +807,7 @@ const MobileNavbar: React.FC = () => {
             </div>
           )}
         </aside>
-      </div>
+      </div>, document.body)}
     </>
   );
 };

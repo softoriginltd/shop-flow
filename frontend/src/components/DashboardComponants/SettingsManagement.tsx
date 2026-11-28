@@ -43,6 +43,10 @@ type Settings = {
   youtubeUrl: string | null;
   email: string | null;
   phone: string | null;
+  insideDhakaDeliveryFee: number;
+  outsideDhakaDeliveryFee: number;
+  freeDeliveryActive: boolean;
+  freeDeliveryMode: "ALL" | "SELECTED";
   address: string | null;
   googleMapEmbed: string | null;
   businessHours: string | null;
@@ -71,7 +75,10 @@ type Banner = {
   updatedAt: string;
 };
 
-type SettingsForm = Omit<Settings, "id" | "updatedAt">;
+type SettingsForm = Omit<Settings, "id" | "updatedAt" | "insideDhakaDeliveryFee" | "outsideDhakaDeliveryFee"> & {
+  insideDhakaDeliveryFee: string;
+  outsideDhakaDeliveryFee: string;
+};
 type BannerForm = Omit<Banner, "id" | "createdAt" | "updatedAt">;
 
 const emptySettings: SettingsForm = {
@@ -86,6 +93,10 @@ const emptySettings: SettingsForm = {
   youtubeUrl: "",
   email: "",
   phone: "",
+  insideDhakaDeliveryFee: "70",
+  outsideDhakaDeliveryFee: "130",
+  freeDeliveryActive: false,
+  freeDeliveryMode: "ALL",
   address: "",
   googleMapEmbed: "",
   businessHours: "",
@@ -255,7 +266,9 @@ export default function SettingsManagement({
       const payload = {
         ...settings,
         topNavbarItems: cleanedNavbarItems,
-      } as Record<string, string | null>;
+      } as Record<string, string | number | boolean | null>;
+      payload.insideDhakaDeliveryFee = Number(settings.insideDhakaDeliveryFee);
+      payload.outsideDhakaDeliveryFee = Number(settings.outsideDhakaDeliveryFee);
 
       if (logoFile) payload.logo = await uploadImage(logoFile);
       if (faviconFile) payload.favicon = await uploadImage(faviconFile);
@@ -269,7 +282,7 @@ export default function SettingsManagement({
       setFaviconFile(null);
       window.dispatchEvent(
         new CustomEvent("site-settings-updated", {
-          detail: settingsFrom(response.data),
+          detail: dataOf(response.data),
         }),
       );
       toast.success("Settings saved successfully.");
@@ -447,6 +460,8 @@ export default function SettingsManagement({
           logoFile={logoFile}
           faviconFile={faviconFile}
           onChange={updateSetting}
+          onFreeDeliveryActiveChange={(value) => setSettings((current) => ({ ...current, freeDeliveryActive: value }))}
+          onFreeDeliveryModeChange={(value) => setSettings((current) => ({ ...current, freeDeliveryMode: value }))}
           onTopNavbarItemChange={updateTopNavbarItem}
           onTopNavbarItemAdd={addTopNavbarItem}
           onTopNavbarItemRemove={removeTopNavbarItem}
@@ -492,6 +507,8 @@ function SettingsFormCard({
   logoFile,
   faviconFile,
   onChange,
+  onFreeDeliveryActiveChange,
+  onFreeDeliveryModeChange,
   onTopNavbarItemChange,
   onTopNavbarItemAdd,
   onTopNavbarItemRemove,
@@ -506,6 +523,8 @@ function SettingsFormCard({
   logoFile: File | null;
   faviconFile: File | null;
   onChange: (key: keyof SettingsForm, value: string) => void;
+  onFreeDeliveryActiveChange: (value: boolean) => void;
+  onFreeDeliveryModeChange: (value: "ALL" | "SELECTED") => void;
   onTopNavbarItemChange: (index: number, value: string) => void;
   onTopNavbarItemAdd: () => void;
   onTopNavbarItemRemove: (index: number) => void;
@@ -534,6 +553,8 @@ function SettingsFormCard({
       <span className="text-xs font-medium text-secondary">{label}</span>
       <Input
         type={type}
+        min={type === "number" ? 0 : undefined}
+        step={type === "number" ? 1 : undefined}
         value={String(settings[key] ?? "")}
         onChange={(event) => onChange(key, event.target.value)}
         placeholder={placeholder}
@@ -621,6 +642,22 @@ function SettingsFormCard({
                 <Plus className="size-3" /> Add item
               </Button>
             </div>
+          </SettingsGroup>
+
+          <SettingsGroup title="Delivery fees" icon={<Settings2 className="size-4" />}>
+            <p className="mb-4 text-sm text-muted-foreground">Product page-এর Cash on Delivery order-এ এই চার্জ দেখাবে এবং server মোট bill হিসাব করার সময় একই charge যোগ করবে।</p>
+            <div className="grid gap-4 md:grid-cols-2">
+              {field("insideDhakaDeliveryFee", "ঢাকার ভেতরের ডেলিভারি চার্জ (৳)", "70", "number")}
+              {field("outsideDhakaDeliveryFee", "ঢাকার বাইরের ডেলিভারি চার্জ (৳)", "130", "number")}
+            </div>
+          </SettingsGroup>
+
+          <SettingsGroup title="Free delivery campaign" icon={<ShieldCheck className="size-4" />}>
+            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
+              <input type="checkbox" checked={settings.freeDeliveryActive} onChange={(event) => onFreeDeliveryActiveChange(event.target.checked)} className="mt-1 size-4 accent-emerald-700" />
+              <span><span className="block text-sm font-semibold text-secondary">Free delivery campaign চালু</span><span className="mt-1 block text-xs leading-5 text-secondary/65">Campaign বন্ধ থাকলে checkout-এ সাধারণ delivery charge দেখাবে।</span></span>
+            </label>
+            <label className="mt-4 block max-w-xl space-y-1.5"><span className="text-xs font-medium text-secondary">Campaign applies to</span><select value={settings.freeDeliveryMode} onChange={(event) => onFreeDeliveryModeChange(event.target.value as "ALL" | "SELECTED")} className="h-11 w-full rounded-lg border bg-white px-3 text-sm"><option value="ALL">সব পণ্য — সারা বাংলাদেশে ফ্রি ডেলিভারি</option><option value="SELECTED">শুধু product editor-এ নির্বাচিত পণ্য</option></select></label>
           </SettingsGroup>
 
           <SettingsGroup title="Social links" icon={<LinkIcon className="size-4" />}>

@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import ProductCard from "../ProductCard";
-import { useHomeProducts } from "../productData";
+import { HomeProductSkeleton, useHomeProducts } from "../productData";
 import CenteredProductGrid from "@/components/Share/CenteredProductGrid/CenteredProductGrid";
 
 export default function BestSeller() {
-  const products = useHomeProducts("best").slice(0, 8);
+  const { products: loadedProducts, loading } = useHomeProducts("best");
+  const products = loadedProducts.slice(0, 8);
 
   return (
     <section className="mx-auto container px-4 py-2 pb-2 md:py-5 md:pb-7 sm:px-6 ">
@@ -16,12 +17,11 @@ export default function BestSeller() {
         </h2>
 
         <p className="mx-auto mt-4  text-sm text-gray-700 sm:text-lg">
-          আমাদের গ্রাহকদের সবচেয়ে প্রিয় এবং জনপ্রিয় কাস্টমাইজড গিফটগুলো দেখে
-          নিন।
+          Shop Flow-এর জনপ্রিয় পণ্যগুলো দেখে নিন।
         </p>
       </div>
 
-      <CenteredProductGrid>
+      {loading ? <HomeProductSkeleton count={4} /> : <CenteredProductGrid>
         {products.map((product) => {
           return (
             <div key={product.id}>
@@ -29,7 +29,7 @@ export default function BestSeller() {
             </div>
           );
         })}
-      </CenteredProductGrid>
+      </CenteredProductGrid>}
 
       <div className="mt-10 md:mb-0 mb-3 text-center">
         <Link

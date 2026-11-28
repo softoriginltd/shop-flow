@@ -335,14 +335,13 @@ export default function RegistrationForm({
 
               <div className="space-y-2">
                 <h2 className="text-sm font-bold tracking-tight text-foreground sm:text-xl">
-                  সুন্দর গিফটের জন্য
+                  Shop Flow-এ কেনাকাটার জন্য
                   <span className="mt-1 block text-primary">একটি প্রোফাইল তৈরি করুন</span>
                 </h2>
               </div>
 
               <p className="text-sm leading-relaxed text-muted-foreground">
-                আপনার তথ্য সুরক্ষিত থাকবে এবং রেজিস্ট্রেশনের পরে সহজেই অর্ডার, ইনকোয়ারি
-                ও কাস্টম অর্ডার শুরু করতে পারবেন।
+                অ্যাকাউন্ট তৈরি করে আপনার অর্ডার ও কেনাকাটার তথ্য সহজে পরিচালনা করুন।
               </p>
             </div>
           </div>

@@ -12,6 +12,8 @@ import {
 const router = Router();
 
 router.get("/", authMiddleware, requireAdmin, validateRequest({ query: parseOrderListFilters }), OrderController.getOrders);
+router.get("/summary", authMiddleware, requireAdmin, OrderController.getOrderSummary);
+router.post("/manual", authMiddleware, requireAdmin, validateRequest({ body: parseCreateOrderPayload }), OrderController.createManualOrder);
 router.get("/number/:orderNumber", OrderController.getOrderByNumber);
 router.get("/:id", authMiddleware, requireAdmin, OrderController.getOrderById);
 router.post("/", validateRequest({ body: parseCreateOrderPayload }), OrderController.createOrder);

@@ -7,6 +7,7 @@ export type WishlistProductSummary = {
     salePrice: number | null;
     stockStatus: string;
     thumbnail: string | null;
+    freeDelivery: boolean;
 };
 
 export type WishlistItem = {

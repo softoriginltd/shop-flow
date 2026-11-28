@@ -105,6 +105,7 @@ export type ProductItem = {
   isNewArrival: boolean;
   viewCount: number;
   isCustomizable: boolean;
+  freeDelivery: boolean;
   customizationRequirements: string[] | null;
   options: ProductOption[] | null;
   metaTitle: string | null;
@@ -176,6 +177,7 @@ export type CreateProductPayload = {
   isTrending?: boolean;
   isNewArrival?: boolean;
   isCustomizable?: boolean;
+  freeDelivery?: boolean;
   customizationRequirements?: string[] | null;
   options?: ProductOption[] | null;
   metaTitle?: string;

@@ -181,7 +181,7 @@ export function LoginForm({
                   স্বাগতম!
                 </h1>
                 <p className="text-sm text-muted-foreground">
-                  আপনার অ্যাকাউন্টে লগইন করে সেরা গিফট নির্বাচন করুন
+                  আপনার অ্যাকাউন্টে লগইন করে Shop Flow-এ কেনাকাটা করুন
                 </p>
               </div>
 
@@ -283,15 +283,14 @@ export function LoginForm({
 
               <div className="space-y-2">
                 <h2 className="text-sm font-bold tracking-tight text-foreground sm:text-xl">
-                  প্রিয়জনের জন্য মনে রাখার মতো{" "}
-                  <span className="mt-1 block text-primary">উপহার খুঁজছেন?</span>
+                  দরকারি পণ্য খুঁজছেন?{" "}
+                  <span className="mt-1 block text-primary">Shop Flow-এ দেখুন</span>
                 </h2>
               </div>
 
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Shop Flow-এ পাবেন যত্ন নিয়ে বাছাই করা, প্রিমিয়াম
-                কোয়ালিটির গিফট আইটেম, আপনার প্রতিটি বিশেষ মুহূর্ত ও উপলক্ষকে
-                স্মরণীয় করে রাখতে।
+                Shop Flow-এ গ্যাজেট, ইলেকট্রনিকস, ফ্যাশন ও দৈনন্দিন ব্যবহারের
+                নানা পণ্য থেকে আপনার পছন্দটি বেছে নিন।
               </p>
             </div>
           </div>

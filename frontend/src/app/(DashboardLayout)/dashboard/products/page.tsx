@@ -137,6 +137,7 @@ type Product = {
   isNewArrival: boolean;
 
   isCustomizable: boolean;
+  freeDelivery: boolean;
 
   customizationRequirements: string[] | null;
 
@@ -210,6 +211,7 @@ type Form = {
   isNewArrival: boolean;
 
   isCustomizable: boolean;
+  freeDelivery: boolean;
 
   customizationRequirements: string;
 
@@ -272,6 +274,7 @@ const empty: Form = {
   isNewArrival: false,
 
   isCustomizable: false,
+  freeDelivery: false,
 
   customizationRequirements: "",
 
@@ -808,6 +811,7 @@ export default function ProductsPage() {
 
             isCustomizable:
               product.isCustomizable ?? false,
+            freeDelivery: product.freeDelivery ?? false,
 
             customizationRequirements:
               (product.customizationRequirements || []).join(
@@ -1142,6 +1146,9 @@ export default function ProductsPage() {
 
         isCustomizable:
           form.isCustomizable,
+
+        freeDelivery:
+          form.freeDelivery,
 
         customizationRequirements:
           requirements.length
@@ -2970,6 +2977,21 @@ Type-C charging`}
                     className="w-full rounded-lg border p-3 text-sm"
                   />
                 </Field>
+
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4">
+                  <label className="flex cursor-pointer items-start gap-3">
+                    <input
+                      type="checkbox"
+                      checked={form.freeDelivery}
+                      onChange={(event) => set("freeDelivery", event.target.checked)}
+                      className="mt-1 size-4 accent-emerald-700"
+                    />
+                    <span>
+                      <span className="block text-sm font-semibold text-emerald-900">এই পণ্যে ফ্রি ডেলিভারি চালু করুন</span>
+                      <span className="mt-1 block text-xs leading-5 text-emerald-800/80">Settings-এ ফ্রি ডেলিভারি campaign চালু এবং “নির্বাচিত পণ্য” সেট থাকলে এই পণ্যটি সারা বাংলাদেশে ফ্রি ডেলিভারির জন্য eligible হবে।</span>
+                    </span>
+                  </label>
+                </div>
 
                 {/* CUSTOMIZATION */}
 

@@ -1,7 +1,11 @@
 import { AppError } from "../../utility/AppError";
 import type { CreateSettingsPayload, SettingsItem, UpdateSettingsPayload } from "./settings.interface";
 
-type SettingsRecord = SettingsItem;
+type SettingsRecord = Omit<SettingsItem, "insideDhakaDeliveryFee" | "outsideDhakaDeliveryFee" | "freeDeliveryMode"> & {
+    insideDhakaDeliveryFee: unknown;
+    outsideDhakaDeliveryFee: unknown;
+    freeDeliveryMode: string;
+};
 
 const urlFields: Array<keyof Pick<
     CreateSettingsPayload,
@@ -56,7 +60,23 @@ export const validateCreateSettingsPayload = (payload: CreateSettingsPayload) =>
     }
 
     validateEmail(payload.email);
+    validateDeliveryFees(payload);
     validateUrlFields(payload);
+};
+
+const validateDeliveryFees = (payload: CreateSettingsPayload | UpdateSettingsPayload) => {
+    for (const key of ["insideDhakaDeliveryFee", "outsideDhakaDeliveryFee"] as const) {
+        const value = payload[key];
+        if (typeof value !== "undefined" && (!Number.isFinite(Number(value)) || Number(value) < 0)) {
+            throw new AppError(400, `${key} must be a non-negative number`);
+        }
+    }
+    if (typeof payload.freeDeliveryActive !== "undefined" && typeof payload.freeDeliveryActive !== "boolean") {
+        throw new AppError(400, "freeDeliveryActive must be a boolean");
+    }
+    if (typeof payload.freeDeliveryMode !== "undefined" && !["ALL", "SELECTED"].includes(payload.freeDeliveryMode)) {
+        throw new AppError(400, "freeDeliveryMode must be ALL or SELECTED");
+    }
 };
 
 export const validateUpdateSettingsPayload = (payload: UpdateSettingsPayload) => {
@@ -69,6 +89,7 @@ export const validateUpdateSettingsPayload = (payload: UpdateSettingsPayload) =>
     }
 
     validateEmail(payload.email);
+    validateDeliveryFees(payload);
     validateUrlFields(payload);
 };
 
@@ -85,6 +106,10 @@ export const mapSettings = (settings: SettingsRecord): SettingsItem => ({
     youtubeUrl: settings.youtubeUrl,
     email: settings.email,
     phone: settings.phone,
+    insideDhakaDeliveryFee: Number(settings.insideDhakaDeliveryFee),
+    outsideDhakaDeliveryFee: Number(settings.outsideDhakaDeliveryFee),
+    freeDeliveryActive: settings.freeDeliveryActive,
+    freeDeliveryMode: settings.freeDeliveryMode as SettingsItem["freeDeliveryMode"],
     address: settings.address,
     googleMapEmbed: settings.googleMapEmbed,
     businessHours: settings.businessHours,
@@ -108,6 +133,10 @@ export const buildCreateSettingsData = (payload: CreateSettingsPayload) => ({
     youtubeUrl: nullableString(payload.youtubeUrl),
     email: nullableString(payload.email),
     phone: nullableString(payload.phone),
+    insideDhakaDeliveryFee: payload.insideDhakaDeliveryFee ?? 70,
+    outsideDhakaDeliveryFee: payload.outsideDhakaDeliveryFee ?? 130,
+    freeDeliveryActive: payload.freeDeliveryActive ?? false,
+    freeDeliveryMode: payload.freeDeliveryMode ?? "ALL",
     address: nullableString(payload.address),
     googleMapEmbed: nullableString(payload.googleMapEmbed),
     businessHours: nullableString(payload.businessHours),
@@ -130,6 +159,10 @@ export const buildUpdateSettingsData = (payload: UpdateSettingsPayload) => ({
     ...(typeof payload.youtubeUrl !== "undefined" ? { youtubeUrl: nullableString(payload.youtubeUrl) } : {}),
     ...(typeof payload.email !== "undefined" ? { email: nullableString(payload.email) } : {}),
     ...(typeof payload.phone !== "undefined" ? { phone: nullableString(payload.phone) } : {}),
+    ...(typeof payload.insideDhakaDeliveryFee !== "undefined" ? { insideDhakaDeliveryFee: Number(payload.insideDhakaDeliveryFee) } : {}),
+    ...(typeof payload.outsideDhakaDeliveryFee !== "undefined" ? { outsideDhakaDeliveryFee: Number(payload.outsideDhakaDeliveryFee) } : {}),
+    ...(typeof payload.freeDeliveryActive !== "undefined" ? { freeDeliveryActive: payload.freeDeliveryActive } : {}),
+    ...(typeof payload.freeDeliveryMode !== "undefined" ? { freeDeliveryMode: payload.freeDeliveryMode } : {}),
     ...(typeof payload.address !== "undefined" ? { address: nullableString(payload.address) } : {}),
     ...(typeof payload.googleMapEmbed !== "undefined" ? { googleMapEmbed: nullableString(payload.googleMapEmbed) } : {}),
     ...(typeof payload.businessHours !== "undefined" ? { businessHours: nullableString(payload.businessHours) } : {}),

@@ -30,7 +30,9 @@ import {
   notifyWishlistChanged,
   WISHLIST_CHANGE_EVENT,
 } from "@/lib/wishlist-events";
+import { addGuestWishlistItem, getGuestWishlist, removeGuestWishlistItem } from "@/lib/wishlist-storage";
 import ProductCard from "@/components/Home/ProductCard";
+import CodCheckout from "@/components/Product/CodCheckout";
 import type { HomeProduct } from "@/components/Home/productData";
 import Pagination from "@/components/common/Pagination";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
@@ -65,6 +67,7 @@ type Product = {
   images?: { url?: string | null }[];
   thumbnail?: { url?: string | null } | null;
   isCustomizable?: boolean;
+  freeDelivery?: boolean;
   customizationRequirements?: string[] | null;
   options?: ProductOption[] | null;
 };
@@ -375,6 +378,7 @@ export default function ProductDetailsPage() {
   const productSpecifications = getProductSpecifications(product?.specifications);
 
   const [isWishlisted, setIsWishlisted] = useState(false);
+  const [isServerWishlisted, setIsServerWishlisted] = useState(false);
   const [wishlistLoading, setWishlistLoading] = useState(false);
 
   /* -------------------------------------------------------
@@ -560,7 +564,9 @@ export default function ProductDetailsPage() {
       if (!product?.id || authLoading) return;
 
       if (!isAuthenticated) {
-        setIsWishlisted(false);
+        const saved = getGuestWishlist().some((item) => item.productId === product.id);
+        setIsWishlisted(saved);
+        setIsServerWishlisted(false);
         return;
       }
 
@@ -577,17 +583,24 @@ export default function ProductDetailsPage() {
         );
 
         const payload = "data" in data ? data.data : data;
+        const serverSaved = Boolean(
+          payload.items?.some((item) => item.productId === product.id),
+        );
+        const guestSaved = getGuestWishlist().some(
+          (item) => item.productId === product.id,
+        );
 
         if (active) {
-          setIsWishlisted(
-            Boolean(
-              payload.items?.some((item) => item.productId === product.id),
-            ),
-          );
+          setIsServerWishlisted(serverSaved);
+          setIsWishlisted(serverSaved || guestSaved);
         }
       } catch {
         if (active) {
-          setIsWishlisted(false);
+          const guestSaved = getGuestWishlist().some(
+            (item) => item.productId === product.id,
+          );
+          setIsServerWishlisted(false);
+          setIsWishlisted(guestSaved);
         }
       } finally {
         if (active && showLoader) {
@@ -614,6 +627,17 @@ export default function ProductDetailsPage() {
       window.removeEventListener(WISHLIST_CHANGE_EVENT, handleWishlistChange);
     };
   }, [authLoading, isAuthenticated, product?.id]);
+
+  useEffect(() => {
+    if (!product?.id || window.location.hash !== "#cod-checkout") return;
+    const scrollTimer = window.setTimeout(() => {
+      document.getElementById("cod-checkout")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 0);
+    return () => window.clearTimeout(scrollTimer);
+  }, [product?.id]);
 
   /* -------------------------------------------------------
      Gallery
@@ -800,21 +824,38 @@ export default function ProductDetailsPage() {
   const toggleWishlist = async () => {
     if (!product?.id || wishlistLoading || authLoading) return;
 
-    if (!isAuthenticated) {
-      toast.error("Please login to add this product to wishlist.");
-      return;
-    }
-
     setWishlistLoading(true);
 
     try {
       if (isWishlisted) {
-        await Axios.delete(`/wishlist/product/${product.id}`, {
-          withCredentials: true,
-        });
+        if (isAuthenticated && isServerWishlisted) {
+          await Axios.delete(`/wishlist/product/${product.id}`, {
+            withCredentials: true,
+          });
+        }
+        const guestItem = getGuestWishlist().find(
+          (item) => item.productId === product.id,
+        );
+        if (guestItem) removeGuestWishlistItem(guestItem.id);
         setIsWishlisted(false);
+        setIsServerWishlisted(false);
         notifyWishlistChanged();
         toast.success("Removed from wishlist.");
+      } else if (!isAuthenticated) {
+        addGuestWishlistItem({
+          id: product.id,
+          name: product.name,
+          slug: product.slug,
+          sku: product.sku,
+          price: Number(product.price),
+          salePrice: product.salePrice == null ? null : Number(product.salePrice),
+          stockStatus: product.stockStatus || "AVAILABLE",
+          thumbnail: product.thumbnail?.url || product.images?.[0]?.url || null,
+          freeDelivery: Boolean(product.freeDelivery),
+        });
+        setIsWishlisted(true);
+        notifyWishlistChanged();
+        toast.success("Added to wishlist.");
       } else {
         await Axios.post(
           "/wishlist",
@@ -822,10 +863,33 @@ export default function ProductDetailsPage() {
           { withCredentials: true },
         );
         setIsWishlisted(true);
+        setIsServerWishlisted(true);
         notifyWishlistChanged();
         toast.success("Added to wishlist.");
       }
     } catch (error) {
+      const status = (
+        error as { response?: { status?: number } }
+      )?.response?.status;
+      if (status === 401 && !isWishlisted) {
+        addGuestWishlistItem({
+          id: product.id,
+          name: product.name,
+          slug: product.slug,
+          sku: product.sku,
+          price: Number(product.price),
+          salePrice: product.salePrice == null ? null : Number(product.salePrice),
+          stockStatus: product.stockStatus || "AVAILABLE",
+          thumbnail: product.thumbnail?.url || product.images?.[0]?.url || null,
+          freeDelivery: Boolean(product.freeDelivery),
+        });
+        setIsWishlisted(true);
+        setIsServerWishlisted(false);
+        notifyWishlistChanged();
+        toast.success("Added to wishlist.");
+        return;
+      }
+
       const message =
         (
           error as {
@@ -865,7 +929,7 @@ export default function ProductDetailsPage() {
         ================================================== */}
         <div className="flex flex-col gap-3 lg:sticky lg:top-6">
           <div className="group relative aspect-square overflow-hidden rounded-2xl border border-secondary/10 bg-white shadow-sm">
-          
+
             <Image
               src={gallery[activeImage] || gallery[0]!}
               alt={product.name}
@@ -1164,6 +1228,17 @@ export default function ProductDetailsPage() {
             </a>
           </div>
 
+          <CodCheckout
+            product={{
+              id: product.id,
+              name: product.name,
+              price: currentPrice,
+              freeDelivery: product.freeDelivery ?? false,
+              ...(selectedVariant ? { variantId: selectedVariant.id, variantName: selectedVariant.title } : {}),
+              options: selectedOptions,
+            }}
+          />
+
           {/* ==================================================
               Share & Wishlist
           ================================================== */}
@@ -1205,9 +1280,7 @@ export default function ProductDetailsPage() {
             </button>
           </div>
 
-          <p className="mt-2 text-center text-xs font-medium text-primary">
-            — ♥ আপনার বিশেষ মুহূর্তগুলোকে আরও স্মরণীয় করে তুলুন ♥ —
-          </p>
+
         </section>
       </div>
 

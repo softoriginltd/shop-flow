@@ -9,14 +9,14 @@ const fallbackContactInfo = {
     siteName: "Shop Flow",
     whatsappNumber: "01734584990",
     messengerLink: null,
-    email: "perfectgiftsstation@gmail.com",
+    email: "shopflowonlinebd@gmail.com",
     phone: "01734584990",
     address: "Collate Gate, Tongi, Gazipur",
     googleMapEmbed: null,
     businessHours: "Every day from 10:00 AM to 8:00 PM",
-    facebookUrl: "https://www.facebook.com/perfectgiftsstation",
-    instagramUrl: "https://www.instagram.com/perfectgiftsstation",
-    tiktokUrl: "https://www.tiktok.com/@perfectgiftsstation",
+    facebookUrl: "https://www.facebook.com/shopflow2",
+    instagramUrl: null,
+    tiktokUrl: null,
     youtubeUrl: null,
 };
 

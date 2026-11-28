@@ -188,9 +188,9 @@ const sendPasswordResetEmail = async ({
     const safeName = escapeHtml(name);
     const safeResetUrl = escapeHtml(resetUrl);
     const emailAppUrl = getEmailAppUrl();
-    const logoUrl = `${emailAppUrl}/assets/PerfectGiftsStation.png`;
+    const logoUrl = `${emailAppUrl}/assets/logo/shopflow-logo.png`;
     const safeLogoUrl = escapeHtml(logoUrl);
-    const safeSupportEmail = escapeHtml(config.email_from || config.smtp_user || "perfectgiftsstation@gmail.com");
+    const safeSupportEmail = escapeHtml(config.email_from || config.smtp_user || "shopflowonlinebd@gmail.com");
 
     return sendEmailSafely({
         to: email,

@@ -15,6 +15,7 @@ import {
   Users2,
   Image as ImageIcon,
   MessageSquareQuote,
+  ClipboardList,
   SearchCheck,
   ShieldCheck,
 } from "lucide-react";
@@ -46,6 +47,7 @@ const navItems: NavItem[] = [
   { title: "Brands", href: "/dashboard/brands", icon: Tags, permission: "brands.read" },
   { title: "Categories", href: "/dashboard/categories", icon: Layers3, permission: "categories.read" },
   { title: "Products", href: "/dashboard/products", icon: ShoppingCart, permission: "products.read" },
+  { title: "Orders", href: "/dashboard/orders", icon: ClipboardList, permission: "orders.read" },
   { title: "Banners", href: "/dashboard/banners", icon: ImageIcon, permission: "banners.read" },
   { title: "SEO", href: "/dashboard/seo", icon: SearchCheck, permission: "seo.read" },
   { title: "Settings", href: "/dashboard/settings", icon: Settings, permission: "settings.read" },

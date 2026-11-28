@@ -4,6 +4,7 @@ import type {
     CreateOrderPayload,
     OrderListFilters,
     OrderRequestItem,
+    OrderOrigin,
     OrderSource,
     OrderStatus,
     UpdateOrderPayload,
@@ -19,8 +20,14 @@ type OrderRecord = {
     address: string;
     message: string | null;
     channel: OrderSource;
+    origin: OrderOrigin;
+    createdById: string | null;
+    createdByName: string | null;
     status: OrderStatus;
     estimatedTotal: unknown | null;
+    deliveryArea: string | null;
+    deliveryFee: unknown;
+    paymentMethod: string;
     adminNote: string | null;
     createdAt: Date;
     updatedAt: Date;
@@ -41,11 +48,13 @@ type OrderRecord = {
     }[];
 };
 
-const orderSources = ["WHATSAPP", "MESSENGER", "EMAIL_FORM"] as const;
+const orderSources = ["WHATSAPP", "MESSENGER", "EMAIL_FORM", "COD"] as const;
 const orderStatuses = ["PENDING", "CONFIRMED", "PROCESSING", "COMPLETED", "CANCELLED"] as const;
+const orderOrigins = ["WEBSITE", "ADMIN_MANUAL"] as const;
 
 const orderItemSchema = z.object({
     productId: z.union([z.string().trim().min(1), z.null()]).optional(),
+    variantId: z.string().trim().min(1).optional(),
     productName: z.string().trim().min(1).optional(),
     unitPrice: z.coerce.number().nonnegative().optional(),
     quantity: z.coerce.number().int().positive().optional(),
@@ -58,17 +67,25 @@ const orderItemSchema = z.object({
     }
 });
 
-const createOrderSchema = z.object({
+const isBangladeshMobile = (value: string) =>
+    /^(?:\+?88)?01[3-9]\d{8}$/.test(value.replace(/[\s()-]/g, ""));
+
+const baseCreateOrderSchema = z.object({
     customerName: z.string().trim().min(1),
-    phone: z.string().trim().min(5),
+    phone: z.string().trim().refine(isBangladeshMobile, "Enter a valid Bangladesh mobile number (e.g. 01XXXXXXXXX)"),
     email: z.string().trim().email().optional(),
     address: z.string().trim().min(1),
     message: z.string().trim().optional(),
     channel: z.enum(orderSources),
+    deliveryArea: z.enum(["INSIDE_DHAKA", "OUTSIDE_DHAKA", "NATIONWIDE_FREE"]).optional(),
     items: z.array(orderItemSchema).min(1),
 });
 
-const updateOrderSchema = createOrderSchema.partial().extend({
+const createOrderSchema = baseCreateOrderSchema;
+
+const updateOrderSchema = baseCreateOrderSchema.partial().extend({
+    email: z.union([z.string().trim().email(), z.literal(""), z.null()]).optional(),
+    message: z.union([z.string().trim(), z.null()]).optional(),
     status: z.enum(orderStatuses).optional(),
     adminNote: z.union([z.string().trim(), z.null()]).optional(),
     estimatedTotal: z.union([z.coerce.number().nonnegative(), z.null()]).optional(),
@@ -83,6 +100,7 @@ const orderListQuerySchema = z.object({
     search: z.string().trim().optional(),
     status: z.enum(orderStatuses).optional(),
     channel: z.enum(orderSources).optional(),
+    origin: z.enum(orderOrigins).optional(),
     phone: z.string().trim().optional(),
     page: z.coerce.number().int().positive().optional(),
     limit: z.coerce.number().int().positive().max(100).optional(),
@@ -99,8 +117,10 @@ export const parseCreateOrderPayload = (payload: unknown): CreateOrderPayload =>
             phone: parsed.phone,
             address: parsed.address,
             channel: parsed.channel,
+            ...(parsed.deliveryArea ? { deliveryArea: parsed.deliveryArea } : {}),
             items: parsed.items.map((item) => ({
                 ...(typeof item.productId !== "undefined" ? { productId: item.productId } : {}),
+                ...(typeof item.variantId !== "undefined" ? { variantId: item.variantId } : {}),
                 ...(typeof item.productName !== "undefined" ? { productName: item.productName } : {}),
                 ...(typeof item.unitPrice !== "undefined" ? { unitPrice: item.unitPrice } : {}),
                 quantity: item.quantity || 1,
@@ -174,6 +194,7 @@ export const parseOrderListFilters = (query: unknown): OrderListFilters => {
             ...(parsed.search ? { search: parsed.search } : {}),
             ...(parsed.status ? { status: parsed.status } : {}),
             ...(parsed.channel ? { channel: parsed.channel } : {}),
+            ...(parsed.origin ? { origin: parsed.origin } : {}),
             ...(parsed.phone ? { phone: parsed.phone } : {}),
             ...(typeof parsed.page !== "undefined" ? { page: parsed.page } : {}),
             ...(typeof parsed.limit !== "undefined" ? { limit: parsed.limit } : {}),
@@ -211,8 +232,14 @@ export const mapOrder = (order: OrderRecord | any): OrderRequestItem => ({
     address: order.address,
     message: order.message,
     channel: order.channel,
+    origin: order.origin ?? "WEBSITE",
+    createdById: order.createdById ?? null,
+    createdByName: order.createdByName ?? null,
     status: order.status,
     estimatedTotal: order.estimatedTotal === null ? null : Number(order.estimatedTotal),
+    deliveryArea: order.deliveryArea,
+    deliveryFee: Number(order.deliveryFee ?? 0),
+    paymentMethod: order.paymentMethod ?? "UNSPECIFIED",
     adminNote: order.adminNote,
     createdAt: order.createdAt,
     updatedAt: order.updatedAt,
@@ -237,6 +264,10 @@ export const buildOrderWhereClause = (filters: OrderListFilters) => {
 
     if (filters.channel) {
         where.channel = filters.channel;
+    }
+
+    if (filters.origin) {
+        where.origin = filters.origin;
     }
 
     if (filters.phone) {

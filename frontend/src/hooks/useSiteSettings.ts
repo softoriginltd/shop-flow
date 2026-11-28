@@ -10,6 +10,10 @@ export type SiteSettings = {
   whatsappNumber: string;
   email: string;
   phone: string;
+  insideDhakaDeliveryFee: number;
+  outsideDhakaDeliveryFee: number;
+  freeDeliveryActive: boolean;
+  freeDeliveryMode: "ALL" | "SELECTED";
   address: string;
   businessHours: string;
   topNavbarItems: string;
@@ -32,6 +36,10 @@ export const defaultSiteSettings: SiteSettings = {
   whatsappNumber: "",
   email: "",
   phone: "",
+  insideDhakaDeliveryFee: 70,
+  outsideDhakaDeliveryFee: 130,
+  freeDeliveryActive: false,
+  freeDeliveryMode: "ALL",
   address: "",
   businessHours: "",
   topNavbarItems: "",

@@ -7,7 +7,7 @@ const HowToOrder = () => {
     <div>
       <CommonBanner
         title="কীভাবে অর্ডার করবেন"
-        description="আপনার পছন্দের কাস্টম গিফট অর্ডার করার সহজ ধাপগুলো জেনে নিন।"
+        description="ওয়েবসাইট, WhatsApp বা Messenger—আপনার সুবিধামতো Shop Flow-এ অর্ডার করুন।"
       />
       <HowToOrderPage />
     </div>

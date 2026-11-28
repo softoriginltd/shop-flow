@@ -31,48 +31,6 @@ interface BannerItem {
 }
 
 // ============================================================
-// DESKTOP FALLBACK
-
-const fallbackHeroBanners: BannerItem[] = [
-  {
-    id: "fallback-1",
-    title: "সুন্দর স্মৃতি উপহার দিন প্রিয়জনকে!",
-    subtitle:
-      "আমাদের এক্সক্লুসিভ কাস্টমাইজড গিফট বক্স ও স্টেশনরি দিয়ে সাজিয়ে তুলুন বিশেষ মুহূর্ত।",
-    image: "/assets/banner/banner11.jpeg",
-    buttonText: "উপহারের কালেকশন",
-    buttonLink: "/category/gift-boxes",
-    position: "HERO",
-    sortOrder: 1,
-    isActive: true,
-  },
-  {
-    id: "fallback-2",
-    title: "ভালোবাসার স্মৃতি, প্রতিদিনের মগে।",
-    subtitle:
-      "নিজের পছন্দের ছবি ও মেসেজ দিয়ে তৈরি করুন প্রিমিয়াম ফটো ফ্রেম এবং কাস্টম মগ।",
-    image: "/assets/banner/banner12.jpeg",
-    buttonText: "ফ্রেম কালেকশন",
-    buttonLink: "/category/mugs-frames",
-    position: "HERO",
-    sortOrder: 2,
-    isActive: true,
-  },
-  {
-    id: "fallback-3",
-    title: "সব কিছু একসাথে এক জায়গায়!",
-    subtitle:
-      "উৎসব কিংবা যেকোনো অনুষ্ঠানে প্রিয় মানুষকে চমকে দিতে বেছে নিন আমাদের নতুন কালেকশন।",
-    image: "/assets/banner/banner13.jpeg",
-    buttonText: "এখনই শপ করুন",
-    buttonLink: "/products",
-    position: "HERO",
-    sortOrder: 3,
-    isActive: true,
-  },
-];
-
-// ============================================================
 // BANNER VISIBILITY
 // ============================================================
 
@@ -146,8 +104,7 @@ const getPromoBanners = (value: unknown): BannerItem[] => {
 // ============================================================
 
 const Banner: React.FC = () => {
-  const [heroBanners, setHeroBanners] =
-    useState<BannerItem[]>(fallbackHeroBanners);
+  const [heroBanners, setHeroBanners] = useState<BannerItem[]>([]);
 
   const [promoBanners, setPromoBanners] = useState<BannerItem[]>([]);
 
@@ -169,18 +126,14 @@ const Banner: React.FC = () => {
         const heroes = getHeroBanners(response.data);
         const promos = getPromoBanners(response.data);
 
-        // Desktop HERO
-        if (heroes.length > 0) {
-          setHeroBanners(heroes);
-        }
+        setHeroBanners(heroes);
 
         // Mobile PROMO
         setPromoBanners(promos);
       } catch (error) {
         console.error("Failed to fetch banners:", error);
 
-        // Desktop fallback already exists.
-        // Mobile remains empty if API fails.
+        setHeroBanners([]);
       } finally {
         if (mounted) {
           setLoading(false);
@@ -206,6 +159,8 @@ const Banner: React.FC = () => {
       </section>
     );
   }
+
+  if (heroBanners.length === 0 && promoBanners.length === 0) return null;
 
   // ==========================================================
   // RENDER

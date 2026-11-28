@@ -61,7 +61,7 @@ function CategoryImage({
 }
 
 const Categories: React.FC = () => {
-  const { data } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ["categories"],
     queryFn: async () => {
       const result = await Axios.get("/categories?status=ACTIVE");
@@ -81,8 +81,19 @@ const Categories: React.FC = () => {
         </h2>
       </div>
 
+      {isLoading && (
+        <div className="grid grid-cols-4 gap-3 md:grid-cols-6 lg:grid-cols-7">
+          {Array.from({ length: 7 }, (_, index) => (
+            <div key={index} className="min-w-0 animate-pulse">
+              <div className="aspect-square rounded-xl border border-secondary/10 bg-secondary/10 md:rounded-2xl" />
+              <div className="mx-auto mt-3 h-3 w-3/4 rounded bg-secondary/10" />
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* Mobile category flex layout (centered last row) */}
-      <div className="flex flex-wrap justify-center gap-3 md:hidden">
+      {!isLoading && <div className="flex flex-wrap justify-center gap-3 md:hidden">
         {categories?.map((category: Category, index: number) => (
           <Link
             key={category.id}
@@ -104,10 +115,10 @@ const Categories: React.FC = () => {
             </h3>
           </Link>
         ))}
-      </div>
+      </div>}
 
       {/* Desktop category carousel */}
-      <div className="relative hidden md:block">
+      {!isLoading && <div className="relative hidden md:block">
         <Swiper
           modules={[Navigation, Autoplay]}
           navigation={{
@@ -172,7 +183,7 @@ const Categories: React.FC = () => {
             &#8250;
           </span>
         </button>
-      </div>
+      </div>}
     </section>
   );
 };

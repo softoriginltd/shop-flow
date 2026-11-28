@@ -1,3 +1,4 @@
+* text=auto eol=lf
 backend/backend-dev*.log
 node_modules/
 dist/

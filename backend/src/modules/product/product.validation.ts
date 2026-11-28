@@ -66,6 +66,7 @@ type ProductRecord = {
   isNewArrival: boolean;
   viewCount: number;
   isCustomizable: boolean;
+  freeDelivery: boolean;
   customizationRequirements: unknown;
   options: unknown;
   metaTitle: string | null;
@@ -382,6 +383,7 @@ export const mapProduct = (product: any): ProductItem => {
     isNewArrival: product.isNewArrival,
     viewCount: product.viewCount,
     isCustomizable: Boolean(product.isCustomizable),
+    freeDelivery: Boolean(product.freeDelivery),
     customizationRequirements: Array.isArray(product.customizationRequirements)
       ? (product.customizationRequirements as string[])
       : null,

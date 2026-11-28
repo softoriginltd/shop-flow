@@ -23,6 +23,20 @@ const createOrder = asyncHandler(async (req: Request, res: Response) => {
     });
 });
 
+const createManualOrder = asyncHandler(async (req: Request, res: Response) => {
+    const order = await OrderService.createOrder(parseCreateOrderPayload(req.body), {
+        origin: "ADMIN_MANUAL",
+        createdById: req.user?.id ?? null,
+        createdByName: req.user?.email ?? null,
+    });
+
+    sendResponse(res, 201, {
+        success: true,
+        message: responseMessages.order.created,
+        data: order,
+    });
+});
+
 const getOrders = asyncHandler(async (req: Request, res: Response) => {
     const orders = await OrderService.getOrders(parseOrderListFilters(req.query));
 
@@ -30,6 +44,14 @@ const getOrders = asyncHandler(async (req: Request, res: Response) => {
         success: true,
         message: responseMessages.order.listed,
         data: orders,
+    });
+});
+
+const getOrderSummary = asyncHandler(async (_req: Request, res: Response) => {
+    sendResponse(res, 200, {
+        success: true,
+        message: responseMessages.order.listed,
+        data: await OrderService.getOrderSummary(),
     });
 });
 
@@ -110,7 +132,9 @@ const deleteOrder = asyncHandler(async (req: Request, res: Response) => {
 
 export const OrderController = {
     createOrder,
+    createManualOrder,
     getOrders,
+    getOrderSummary,
     getOrderById,
     getOrderByNumber,
     updateOrder,

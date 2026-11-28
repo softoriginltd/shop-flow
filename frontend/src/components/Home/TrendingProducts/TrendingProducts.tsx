@@ -2,11 +2,11 @@
 
 import { Flame } from "lucide-react";
 import ProductCard from "../ProductCard";
-import { useHomeProducts } from "../productData";
+import { HomeProductSkeleton, useHomeProducts } from "../productData";
 import CenteredProductGrid from "@/components/Share/CenteredProductGrid/CenteredProductGrid";
 
 export default function TrendingProducts() {
-  const products = useHomeProducts("trending");
+  const { products, loading } = useHomeProducts("trending");
   const visibleProducts = products.slice(0, 8);
 
   return (
@@ -19,13 +19,13 @@ export default function TrendingProducts() {
       </div>
 
       {/* Product Grid */}
-      <CenteredProductGrid>
+      {loading ? <HomeProductSkeleton count={4} /> : <CenteredProductGrid>
         {visibleProducts.map((product) => (
           <div key={product.id}>
             <ProductCard product={product} />
           </div>
         ))}
-      </CenteredProductGrid>
+      </CenteredProductGrid>}
     </section>
   );
 }

@@ -20,10 +20,9 @@ const informationLinks: FooterLink[] = [
 ];
 
 const shopByLinks: FooterLink[] = [
-  { label: "জন্মদিনের গিফট", href: "/category/birthday" },
-  { label: "কাপল গিফট", href: "/category/couple" },
-  { label: "কাস্টমাইজড আইটেম", href: "/category/customized" },
-  { label: "হোম ডেকোর", href: "/category/home-decor" },
+  { label: "গ্যাজেট ও ইলেকট্রনিকস", href: "/products" },
+  { label: "ফ্যাশন ও লাইফস্টাইল", href: "/products" },
+  { label: "দৈনন্দিন ব্যবহার্য পণ্য", href: "/products" },
 ];
 
 const supportLinks: FooterLink[] = [

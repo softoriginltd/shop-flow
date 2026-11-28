@@ -16,6 +16,7 @@ type WishlistRecord = {
         price: unknown;
         salePrice: unknown | null;
         stockStatus: string;
+        freeDelivery: boolean;
         images: {
             url: string;
             isThumbnail: boolean;
@@ -76,6 +77,7 @@ export const wishlistInclude: Prisma.WishlistInclude = {
             price: true,
             salePrice: true,
             stockStatus: true,
+            freeDelivery: true,
             images: {
                 orderBy: [
                     { isThumbnail: "desc" },
@@ -110,6 +112,7 @@ export const mapWishlist = (wishlist: WishlistRecord | any): WishlistItem => {
             price: Number(wishlist.product.price),
             salePrice: wishlist.product.salePrice === null ? null : Number(wishlist.product.salePrice),
             stockStatus: wishlist.product.stockStatus,
+            freeDelivery: wishlist.product.freeDelivery,
             thumbnail: thumbnail?.url || null,
         },
     };

@@ -6,6 +6,7 @@ import type {
     CreateOrderPayload,
     OrderItemInput,
     OrderListFilters,
+    OrderOrigin,
     UpdateOrderPayload,
     UpdateOrderStatusPayload,
 } from "./order.interface";
@@ -23,7 +24,7 @@ type PreparedOrderItem = {
     subtotal: number;
 };
 
-const generateOrderNumber = () => `PGS-${Date.now()}-${Math.floor(Math.random() * 9000 + 1000)}`;
+const generateOrderNumber = () => `SF-${Date.now()}-${Math.floor(Math.random() * 9000 + 1000)}`;
 
 const getUniqueOrderNumber = async () => {
     try {
@@ -65,11 +66,18 @@ const prepareOrderItems = async (items: OrderItemInput[]): Promise<PreparedOrder
                     throw new AppError(404, "One or more ordered products were not found");
                 }
 
-                const unitPrice = Number(product.salePrice ?? product.price);
+                let unitPrice = Number(product.salePrice ?? product.price);
+                let productName = product.name;
+                if (item.variantId) {
+                    const variant = await prisma.productVariant.findUnique({ where: { id: item.variantId } });
+                    if (!variant || variant.productId !== product.id) throw new AppError(400, "Selected product variant is invalid");
+                    unitPrice = Number(variant.salePrice ?? variant.price);
+                    productName = `${product.name} — ${variant.title}`;
+                }
 
                 preparedItems.push({
                     productId: product.id,
-                    productName: product.name,
+                    productName,
                     unitPrice,
                     quantity,
                     subtotal: unitPrice * quantity,
@@ -100,11 +108,47 @@ const prepareOrderItems = async (items: OrderItemInput[]): Promise<PreparedOrder
 
 const calculateEstimatedTotal = (items: PreparedOrderItem[]) => items.reduce((total, item) => total + item.subtotal, 0);
 
-const createOrder = async (payload: CreateOrderPayload) => {
+const createOrder = async (
+    payload: CreateOrderPayload,
+    metadata: { origin?: OrderOrigin; createdById?: string | null; createdByName?: string | null } = {},
+) => {
     try {
         const orderNumber = await getUniqueOrderNumber();
         const items = await prepareOrderItems(payload.items);
-        const estimatedTotal = calculateEstimatedTotal(items);
+        const deliverySettings = payload.channel === "COD"
+            ? await prisma.settings.findUnique({
+                where: { id: "settings" },
+                select: {
+                    insideDhakaDeliveryFee: true,
+                    outsideDhakaDeliveryFee: true,
+                    freeDeliveryActive: true,
+                    freeDeliveryMode: true,
+                },
+            })
+            : null;
+        let freeDeliveryApplied = Boolean(deliverySettings?.freeDeliveryActive && deliverySettings.freeDeliveryMode === "ALL");
+        if (deliverySettings?.freeDeliveryActive && deliverySettings.freeDeliveryMode === "SELECTED") {
+            const productIds = payload.items.map((item) => item.productId).filter((id): id is string => Boolean(id));
+            const eligibleProducts = productIds.length === payload.items.length
+                ? await prisma.product.findMany({ where: { id: { in: productIds }, freeDelivery: true }, select: { id: true } })
+                : [];
+            freeDeliveryApplied = productIds.length === payload.items.length && eligibleProducts.length === payload.items.length;
+        }
+        if (payload.channel === "COD" && !freeDeliveryApplied && (!payload.deliveryArea || payload.deliveryArea === "NATIONWIDE_FREE")) {
+            throw new AppError(400, "Select a delivery area to calculate the delivery fee");
+        }
+        if (payload.deliveryArea === "NATIONWIDE_FREE" && !freeDeliveryApplied) {
+            throw new AppError(400, "Free delivery is not available for this product");
+        }
+        const deliveryFee = payload.channel !== "COD" || freeDeliveryApplied
+            ? 0
+            : payload.deliveryArea === "INSIDE_DHAKA"
+                ? Number(deliverySettings?.insideDhakaDeliveryFee ?? 70)
+                : payload.deliveryArea === "OUTSIDE_DHAKA"
+                    ? Number(deliverySettings?.outsideDhakaDeliveryFee ?? 130)
+                    : 0;
+        const deliveryArea = freeDeliveryApplied ? "NATIONWIDE_FREE" : payload.deliveryArea ?? null;
+        const estimatedTotal = calculateEstimatedTotal(items) + deliveryFee;
 
         const order = await prisma.orderRequest.create({
             data: {
@@ -115,7 +159,13 @@ const createOrder = async (payload: CreateOrderPayload) => {
                 address: payload.address.trim(),
                 message: payload.message?.trim() || null,
                 channel: payload.channel,
+                origin: metadata.origin ?? "WEBSITE",
+                createdById: metadata.createdById ?? null,
+                createdByName: metadata.createdByName ?? null,
                 estimatedTotal,
+                deliveryArea,
+                deliveryFee,
+                paymentMethod: payload.channel === "COD" ? "CASH_ON_DELIVERY" : "UNSPECIFIED",
                 items: {
                     create: items.map((item) => ({
                         productId: item.productId,
@@ -162,6 +212,16 @@ const getOrders = async (filters: OrderListFilters = {}) => {
     }
 };
 
+const getOrderSummary = async () => {
+    const [total, pending, website, manual] = await Promise.all([
+        prisma.orderRequest.count(),
+        prisma.orderRequest.count({ where: { status: "PENDING" } }),
+        prisma.orderRequest.count({ where: { origin: "WEBSITE" } }),
+        prisma.orderRequest.count({ where: { origin: "ADMIN_MANUAL" } }),
+    ]);
+    return { total, pending, website, manual };
+};
+
 const getOrderById = async (id: string) => {
     try {
         const order = await prisma.orderRequest.findUnique({
@@ -198,13 +258,13 @@ const getOrderByNumber = async (orderNumber: string) => {
 
 const updateOrder = async (id: string, payload: UpdateOrderPayload) => {
     try {
-        await getOrderById(id);
+        const existingOrder = await getOrderById(id);
 
         const preparedItems = typeof payload.items === "undefined"
             ? undefined
             : await prepareOrderItems(payload.items);
         const estimatedTotal = preparedItems
-            ? calculateEstimatedTotal(preparedItems)
+            ? calculateEstimatedTotal(preparedItems) + existingOrder.deliveryFee
             : payload.estimatedTotal;
 
         const order = await prisma.$transaction(async (tx) => {
@@ -287,6 +347,7 @@ const deleteOrder = async (id: string) => {
 export const OrderService = {
     createOrder,
     getOrders,
+    getOrderSummary,
     getOrderById,
     getOrderByNumber,
     updateOrder,

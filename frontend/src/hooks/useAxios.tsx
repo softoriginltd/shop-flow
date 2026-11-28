@@ -17,7 +17,6 @@ const skippedPaths = [
   "/auth/refresh-token",
   "/auth/forgot-password",
   "/auth/reset-password",
-  "/wishlist",
 ];
 const shouldSkip = (url?: string) => skippedPaths.some((path) => url?.includes(path));
 const forceLogout = () => { clearStoredAuthUser(); if (typeof window !== "undefined" && window.location.pathname !== "/") window.location.assign("/"); };

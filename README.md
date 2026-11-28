@@ -5,11 +5,9 @@
 
 **Project Name: Shop Flow**
 
-**Business Description:** Shop Flow is a premier destination
-for high-quality, customized gifts designed to preserve your precious
-memories. We specialize in custom mugs, frames, mini albums, love cards,
-and premium polaroid prints, crafted with absolute transparency,
-superior quality, and 100% data privacy
+**Business Description:** Shop Flow is an online shop for gadgets,
+electronics, fashion, and everyday products. Customers can browse product
+details, choose a delivery area, and place cash-on-delivery orders.
 
 **Brand Colors:**
 
@@ -785,17 +783,13 @@ Customer also gets WhatsApp
 ## **About Us**
 
 -   Company History: Shop Flow was founded with the vision of
-    > creating unique and memorable gifts. We specialize in customized
-    > products and are committed to turning your special moments into
-    > lasting memories.
+    > making it simple to discover useful products and place an order.
 
--   Mission: To provide high-quality customized products that celebrate
-    > life\'s precious moments while ensuring 100% customer satisfaction
-    > and reliability.
+-   Mission: To provide clear product information, straightforward ordering,
+    > and helpful service.
 
--   Vision: To become one of the leading customized gift brands, where
-    > customers can confidently find personalized gifts for every
-    > occasion.
+-   Vision: To grow Shop Flow into a trusted online shop where customers can
+    > shop with confidence.
 
 ## **Contact Information**
 
@@ -803,7 +797,7 @@ Customer also gets WhatsApp
 
 -   WhatsApp Number: \[01734584990\]
 
--   Email Address: \[perfectgiftsstation@gmail.com\]
+-   Email Address: \[shopflowonlinebd@gmail.com\]
 
 -   Office/Shop Address: \[Collate Gate, Tongi, Gazipur\]
 
@@ -813,11 +807,11 @@ Customer also gets WhatsApp
 
 ## **Social Media Links**
 
--   **Facebook Page:** https://www.facebook.com/perfectgiftsstation
+-   **Facebook Page:** https://www.facebook.com/shopflow2
 
--   **Instagram:** https://www.instagram.com/perfectgiftsstation
+-   **Instagram:** Update this link in Shop Flow settings when available.
 
--   **TikTok / YouTube:** https://www.tiktok.com/@perfectgiftsstation
+-   **TikTok / YouTube:** Update these links in Shop Flow settings when available.
 
 ## 
 

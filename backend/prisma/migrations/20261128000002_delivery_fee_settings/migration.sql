@@ -1,0 +1,3 @@
+ALTER TABLE "settings"
+  ADD COLUMN "insideDhakaDeliveryFee" DECIMAL(10,2) NOT NULL DEFAULT 70,
+  ADD COLUMN "outsideDhakaDeliveryFee" DECIMAL(10,2) NOT NULL DEFAULT 130;

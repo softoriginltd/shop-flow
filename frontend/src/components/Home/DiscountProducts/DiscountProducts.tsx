@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { Percent } from "lucide-react";
 import ProductCard from "../ProductCard";
-import { useHomeProducts } from "../productData";
+import { HomeProductSkeleton, useHomeProducts } from "../productData";
 import CenteredProductGrid from "@/components/Share/CenteredProductGrid/CenteredProductGrid";
 
 export default function DiscountProducts() {
-  const products = useHomeProducts("discount").slice(0, 8);
+  const { products: loadedProducts, loading } = useHomeProducts("discount");
+  const products = loadedProducts.slice(0, 8);
 
   return (
     <section className="py-5 md:py-7">
@@ -27,7 +28,7 @@ export default function DiscountProducts() {
           </Link>
         </div>
 
-        <CenteredProductGrid>
+        {loading ? <HomeProductSkeleton count={4} /> : <CenteredProductGrid>
           {products.map((product) => {
             return (
               <div key={product.id}>
@@ -35,7 +36,7 @@ export default function DiscountProducts() {
               </div>
             );
           })}
-        </CenteredProductGrid>
+        </CenteredProductGrid>}
       </div>
     </section>
   );

@@ -30,6 +30,7 @@ export default function DashboardFrame({ children }: { children: ReactNode }) {
     brands: "brands.read", categories: "categories.read", products: "products.read",
     banners: "banners.read", seo: "seo.read", settings: "settings.read", media: "media.read",
     reviews: "reviews.read", users: "users.read", reports: "reports.read", "activity-logs": "activity-logs.read",
+    orders: "orders.read",
     roles: "roles.read",
   };
   const routeSection = pathname.split("/")[2];

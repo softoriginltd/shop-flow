@@ -148,6 +148,7 @@ const createProduct = async (
           isTrending: Boolean(payload.isTrending),
           isNewArrival: Boolean(payload.isNewArrival),
           isCustomizable: Boolean(payload.isCustomizable),
+          freeDelivery: Boolean(payload.freeDelivery),
           ...(typeof payload.customizationRequirements !== "undefined"
             ? { customizationRequirements: payload.customizationRequirements === null ? Prisma.DbNull : payload.customizationRequirements as Prisma.InputJsonValue }
             : {}),
@@ -451,6 +452,9 @@ const updateProduct = async (
             : {}),
           ...(typeof payload.isCustomizable !== "undefined"
             ? { isCustomizable: Boolean(payload.isCustomizable) }
+            : {}),
+          ...(typeof payload.freeDelivery !== "undefined"
+            ? { freeDelivery: Boolean(payload.freeDelivery) }
             : {}),
           ...(typeof payload.customizationRequirements !== "undefined"
             ? { customizationRequirements: payload.customizationRequirements === null ? Prisma.DbNull : payload.customizationRequirements as Prisma.InputJsonValue }

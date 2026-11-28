@@ -11,6 +11,10 @@ export type SettingsItem = {
     youtubeUrl: string | null;
     email: string | null;
     phone: string | null;
+    insideDhakaDeliveryFee: number;
+    outsideDhakaDeliveryFee: number;
+    freeDeliveryActive: boolean;
+    freeDeliveryMode: "ALL" | "SELECTED";
     address: string | null;
     googleMapEmbed: string | null;
     businessHours: string | null;
@@ -34,6 +38,10 @@ export type CreateSettingsPayload = {
     youtubeUrl?: string;
     email?: string;
     phone?: string;
+    insideDhakaDeliveryFee?: number;
+    outsideDhakaDeliveryFee?: number;
+    freeDeliveryActive?: boolean;
+    freeDeliveryMode?: "ALL" | "SELECTED";
     address?: string;
     googleMapEmbed?: string;
     businessHours?: string;

@@ -45,7 +45,7 @@ const getSmtpConfig = (): SmtpConfig | null => {
 
     const port = Number(config.smtp_port || 587);
     const secure = String(config.smtp_secure || "").toLowerCase() === "true" || port === 465;
-    const fromHeader = from.includes("<") ? from : `Perfect Gifts Station <${from}>`;
+    const fromHeader = from.includes("<") ? from : `Shop Flow <${from}>`;
 
     return {
         host,
@@ -73,10 +73,10 @@ const escapeSmtpData = (message: string) => message
     .replace(/^\./gm, "..");
 
 const buildEmailMessage = (options: SendEmailOptions, smtpConfig: SmtpConfig) => {
-    const boundary = `pgs-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    const boundary = `shop-flow-${Date.now()}-${Math.random().toString(16).slice(2)}`;
     const text = options.text || options.html?.replace(/<[^>]+>/g, " ") || "";
     const html = options.html || `<pre>${text}</pre>`;
-    const messageIdDomain = smtpConfig.envelopeFrom.split("@")[1] || "perfectgiftsstation.com";
+    const messageIdDomain = smtpConfig.envelopeFrom.split("@")[1] || "shopflow.local";
 
     return [
         `From: ${sanitizeHeader(smtpConfig.fromHeader)}`,

@@ -1,11 +1,5 @@
-import SectionPlaceholder from "@/components/DashboardComponants/SectionPlaceholder";
+import OrdersManagement from "@/components/DashboardComponants/OrdersManagement";
 
 export default function OrdersPage() {
-  return (
-    <SectionPlaceholder
-      eyebrow="Operations"
-      title="Orders & Inquiries"
-      description=""
-    />
-  );
+  return <OrdersManagement />;
 }

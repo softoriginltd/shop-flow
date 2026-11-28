@@ -2,9 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ShoppingBag, Star, Tag } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Check, Plus, ShoppingBag, Star, Tag } from "lucide-react";
+import { toast } from "sonner";
 import type { HomeProduct } from "./productData";
 import { Button } from "../ui/button";
+import Axios from "@/hooks/useAxios";
+import { getStoredAuthUser } from "@/lib/auth-storage";
+import { notifyWishlistChanged, WISHLIST_CHANGE_EVENT } from "@/lib/wishlist-events";
+import { addGuestWishlistItem, getGuestWishlist } from "@/lib/wishlist-storage";
 
 type ProductCardProps = {
   product: HomeProduct;
@@ -18,6 +24,56 @@ export default function ProductCard({
   badge,
   showRating = true,
 }: ProductCardProps) {
+  const [isWishlisted, setIsWishlisted] = useState(false);
+  const [addingToWishlist, setAddingToWishlist] = useState(false);
+
+  useEffect(() => {
+    const syncWishlist = () => {
+      setIsWishlisted(getGuestWishlist().some((item) => item.productId === String(product.id)));
+    };
+    syncWishlist();
+    window.addEventListener(WISHLIST_CHANGE_EVENT, syncWishlist);
+    return () => window.removeEventListener(WISHLIST_CHANGE_EVENT, syncWishlist);
+  }, [product.id]);
+
+  const addToWishlist = async () => {
+    if (addingToWishlist || isWishlisted) return;
+    setAddingToWishlist(true);
+    const guestProduct = {
+      id: String(product.id),
+      name: product.name,
+      slug: product.slug,
+      sku: product.sku || String(product.id),
+      price: Number(product.originalPrice ?? product.price),
+      salePrice: product.originalPrice ? Number(product.price) : null,
+      stockStatus: product.stockStatus || "AVAILABLE",
+      thumbnail: product.image,
+      freeDelivery: Boolean(product.freeDelivery),
+    };
+
+    try {
+      if (getStoredAuthUser()) {
+        try {
+          await Axios.post("/wishlist", { productId: String(product.id) }, { withCredentials: true });
+        } catch (error) {
+          const status = (error as { response?: { status?: number } })?.response?.status;
+          if (status !== 401) throw error;
+          addGuestWishlistItem(guestProduct);
+        }
+      } else {
+        addGuestWishlistItem(guestProduct);
+      }
+      setIsWishlisted(true);
+      notifyWishlistChanged();
+      toast.success("Wishlist-এ যোগ হয়েছে");
+    } catch (error) {
+      const message = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      toast.error(message || "Wishlist-এ যোগ করা যায়নি");
+    } finally {
+      setAddingToWishlist(false);
+    }
+  };
+
   const discount = product.originalPrice
     ? Math.round(
         ((product.originalPrice - product.price) / product.originalPrice) * 100,
@@ -58,10 +114,11 @@ export default function ProductCard({
     <article className="group relative flex w-full min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200/80 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[var(--brand-primary)]/30 hover:shadow-xl hover:shadow-slate-200/50 sm:rounded-2xl">
       
       {/* Product Image Section */}
-      <Link
-        href={`/product/${product.slug}`}
-        className="relative block aspect-square w-full min-w-0 overflow-hidden bg-slate-50/70 p-2.5 min-[380px]:p-3 sm:p-5"
-      >
+      <div className="relative">
+        <Link
+          href={`/product/${product.slug}`}
+          className="relative block aspect-square w-full min-w-0 overflow-hidden bg-slate-50/70 p-2.5 min-[380px]:p-3 sm:p-5"
+        >
         {/* Discount / Custom Badge */}
         {(badge || discount > 0) && (
           <span className="absolute left-2 top-2 z-10 rounded-full bg-[var(--brand-primary)] px-2 py-1 text-[10px] font-bold tracking-wide text-white shadow-sm transition-transform group-hover:scale-105 min-[380px]:left-3 min-[380px]:top-3 min-[380px]:px-2.5 sm:text-xs">
@@ -83,7 +140,18 @@ export default function ProductCard({
             Ekadhik Variant
           </span>
         )}
-      </Link>
+        </Link>
+        <button
+          type="button"
+          onClick={() => void addToWishlist()}
+          disabled={addingToWishlist || isWishlisted}
+          aria-label={isWishlisted ? "Wishlist-এ যোগ হয়েছে" : "Wishlist-এ যোগ করুন"}
+          title={isWishlisted ? "Wishlist-এ যোগ হয়েছে" : "Wishlist-এ যোগ করুন"}
+          className="absolute bottom-3 right-3 z-20 flex size-[25px] cursor-pointer items-center justify-center rounded-full bg-[var(--brand-primary)] text-white shadow-lg transition hover:scale-105 hover:brightness-90 disabled:cursor-default disabled:opacity-90 sm:size-[28px]"
+        >
+          {addingToWishlist ? <span className="size-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : isWishlisted ? <Check className="size-3.5" /> : <Plus className="size-4" />}
+        </button>
+      </div>
 
       {/* Card Body */}
       <div className="flex min-w-0 flex-1 flex-col p-2 min-[380px]:p-2.5 sm:p-4">
