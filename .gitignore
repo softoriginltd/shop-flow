@@ -9,7 +9,5 @@ temp_interactive_push.bat
 config.bat
 
 # Local environment files
-.env
-.env.*
 !.env.example
 shop_flow.sql
